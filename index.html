@@ -4,45 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b1118">
+<meta name="theme-color" content="#0f1a22">
 <title>عمرو رخا</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b1118'/><path d='M16 5l9 11-9 11-9-11z' fill='%23ffc46b'/></svg>">
-<link rel="preload" as="font" type="font/ttf" href="m/aref-ruqaa-bold.ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" as="font" type="font/woff2" href="m/readex.woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body class="intro">
-<div id="view" aria-hidden="true">
-  <div id="world">
-    <img id="map" srcset="m/map-s.webp 1800w, m/map.webp 2720w" sizes="(max-width:700px) 1800px, 2720px" src="m/map.webp" alt="" draggable="false">
-    <svg viewBox="0 0 2576 1449"><path id="glow"/><path id="trail"/></svg>
-    <canvas id="fx" width="1288" height="724"></canvas>
-    <i id="orb"></i>
-  </div>
-</div>
-<div id="pins"></div>
-<div class="shade" aria-hidden="true"></div>
-<header><button type="button" id="home">عمرو رخا</button><nav><button type="button" id="snd" aria-pressed="false">شغّل الصوت</button><button type="button" id="work">شغلي</button><a class="btn" href="https://wa.me/201004878080" target="_blank" rel="noopener">كلّمني</a></nav></header>
+<body>
+<header><a id="home" href="#">عمرو رخا</a><a id="back" href="#" hidden>ارجع للخريطة</a><nav><button type="button" id="snd" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="off" d="M17 9.500l5 5M22 9.500l-5 5"/></svg><span>شغّل الصوت</span></button><a class="btn" href="https://wa.me/201004878080" target="_blank" rel="noopener">كلّمني</a></nav></header>
 <main>
-<section id="hero">
-  <img src="m/hero.webp" alt="عمرو بنضارة ودقن وشنب، وسماعة جيمنج حوالين رقبته وشنطة جلد" width="557" height="1500">
-  <div><h1>عمرو رخا</h1><p>كل حاجة اتعلمتها ليها مكان على الخريطة دي.</p><button type="button" class="btn big" id="start">ابدأ الرحلة</button><button type="button" class="text" id="skip">وريني شغلك على طول</button></div>
-</section>
-<img id="me" alt="" hidden>
-<section id="card" aria-live="polite" hidden></section>
-<section id="craft" hidden>
-  <h2>كل دول بيتجمّعوا في إعلان واحد</h2>
-  <ul id="mix"></ul>
-  <div class="row">
-    <button type="button" data-v="flow"><img alt="" loading="lazy"><b>SWANKY</b>إعلان مج القهوة</button>
-    <button type="button" data-v="burger"><img alt="" loading="lazy"><b>برجر نهم</b>إعلان مطعم</button>
-    <button type="button" data-v="alsoon"><img alt="" loading="lazy"><b>ALSOON SPORTS</b>إعلان جهاز رياضي</button>
+  <div id="map-page">
+    <div id="intro"><h1>عمرو رخا</h1><p>كل أرض شغلانة اشتغلتها. دوس على أي أرض، أو امشي معايا.</p><a class="btn" id="start">ابدأ الرحلة</a></div>
+    <div id="view"><div id="world">
+      <img id="map" srcset="m/map-s.webp?v=3 2300w, m/map.webp?v=3 3537w" sizes="(max-width:820px) 1100px, 3000px" src="m/map.webp?v=3" alt="" draggable="false">
+      <canvas id="fx" width="1675" height="724" aria-hidden="true"></canvas>
+    </div><canvas id="way" aria-hidden="true"></canvas><div id="over"><div id="lands"></div><i id="orb"></i></div></div>
   </div>
-  <div class="end"><a class="btn big" href="https://wa.me/201004878080" target="_blank" rel="noopener">عايز إعلان لمنتجي</a><a class="text" href="https://amrahmed2850-ship-it.github.io/amr-rokha/" target="_blank" rel="noopener">باقي الفيديوهات والمواقع</a><button type="button" class="text" id="back">ارجع للخريطة</button></div>
-</section>
+  <img id="me" alt="" hidden>
+  <section id="card" hidden></section>
+  <button type="button" id="skip" hidden>وصّلني على طول</button>
+  <section id="sheet" hidden></section>
 </main>
-<nav id="bar" aria-label="المهارات"></nav>
-<dialog aria-label="مشغّل الفيديو"><form method="dialog"><button>اقفل</button></form><video controls playsinline></video></dialog>
+<nav id="bar" aria-label="محطات الطريق" hidden></nav>
+<dialog id="show" aria-labelledby="show-t"><div class="top"><a class="btn" id="close" href="#">اقفل</a><b id="show-t"></b><span><a id="prev">اللي قبله</a><a id="next">اللي بعده</a></span></div><div id="stage"></div></dialog>
 <audio id="music" src="m/music.mp3" loop preload="none"></audio>
-<script src="app.js"></script>
+<script src="works.js?v=6"></script><script src="lands.js?v=7"></script><script src="app.js?v=6"></script>
 </body>
 </html>
