@@ -11,16 +11,16 @@ for(const l of LANDS)for(const i of worksOf(l))console.assert(WORKS[i],`شغل �
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 // ---- الخريطة والطريق: خط واحد بيعدّي على كل المحطات، وكل أرض عارفة طولها عليه
-$('#lands').innerHTML=LANDS.map(l=>{const[x,y,w,h]=l.box,[sx,sy,r]=l.sign;return`<a class="land" href="#${l.id}" draggable="false" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--c:${l.c}"><span class="sign" style="left:${sx-x}px;top:${sy-y}px;--r:${r}deg">${l.n}</span></a>`}).join('');
+$('#lands').innerHTML=LANDS.map(l=>{const[x,y,w,h]=l.box,[sx,sy,r]=l.sign;return`<a class="land" href="#${l.id}" draggable="false" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;--c:${l.c}"><span class="sign" style="left:${sx-x}px;top:${sy-y}px;--r:${r}deg">${l.n}</span></a>`}).join('')+`<a class="land begin" href="#${LANDS[0].id}" draggable="false" style="left:${START[0]}px;top:${START[1]}px"><b>البداية</b></a>`;
 bar.innerHTML=LANDS.map(l=>`<a href="#${l.id}" style="--c:${l.c}">${ic(l.ic)}<span>${l.n}</span></a>`).join('');
 $('#start').href='#'+LANDS[0].id;
 const over=$('#over');for(const e of[world,over]){e.style.width=W+'px';e.style.height=H+'px'}
 const curve=p=>p.slice(1).map((b,j)=>{const a=p[j],o=p[j-1]||a,n=p[j+2]||b;return`C${a[0]+(b[0]-o[0])/6},${a[1]+(b[1]-o[1])/6} ${b[0]-(n[0]-a[0])/6},${b[1]-(n[1]-a[1])/6} ${b}`}).join('');
-const road=document.createElementNS('http://www.w3.org/2000/svg','path');let d='M'+LANDS[0].at;
-LANDS.forEach((l,i)=>{if(i)d+=curve([LANDS[i-1].at,...l.road||[],l.at]);road.setAttribute('d',d);l.len=i?road.getTotalLength():0});
+const road=document.createElementNS('http://www.w3.org/2000/svg','path');let d='M'+START;
+LANDS.forEach((l,i)=>{d+=curve([i?LANDS[i-1].at:START,...l.road||[],l.at]);road.setAttribute('d',d);l.len=road.getTotalLength()});
 const line=new Path2D(d),way=$('#way'),ink=way.getContext('2d');
 
-let vw,vh,cur=null,now={x:0,y:0,z:1},cam={x:1500,y:760},pos=0,begin=0,run=0,walking=false,skip=false,sheetOn=false;
+let vw,vh,cur=null,now={x:0,y:0,z:1},pos=0,begin=0,run=0,walking=false,skip=false,sheetOn=false;
 const phone=()=>vw<=820;
 const show=v=>{now=v;world.style.transform=over.style.transform=`translate(${v.x}px,${v.y}px) scale(${v.z})`;drawWay()};
 // أثر النور على كانفس بمقاس الشاشة، أخف بكتير من SVG بمقاس الخريطة كلها
@@ -33,9 +33,9 @@ function drawWay(){
 }
 const fitTo=(v,size,z,c,f)=>size*z<=v?(v-size*z)/2:clamp(v*f-c*z,v-size*z,0);
 function homeView(){
-  // الخريطة كلها ظاهرة على الشاشة العريضة، وعلى الموبايل بتتسحب يمين وشمال
-  const z=phone()?Math.max(vw/W,vh/H):vw/W,x=fitTo(vw,W,z,cam.x,.5),y=fitTo(vh,H,z,cam.y,.5);
-  cam={x:(vw/2-x)/z,y:(vh/2-y)/z};return{x,y,z};
+  // الخريطة كلها ظاهرة: على الموبايل فوق وتحتها عمرو والزرار، وعلى الكمبيوتر وعمرو على يمينها
+  if(phone()){const z=Math.min(vw/W,(vh-210)/H);return{x:(vw-W*z)/2,y:66,z}}
+  const z=Math.min(.79*vw/W,vh/H);return{x:(.79*vw-W*z)/2,y:clamp((vh-H*z)/2+10,0,520*z),z};
 }
 // مكان النور على الشاشة وهو واقف: بعيد عن الكارت
 const focus=()=>phone()?[.84,.2]:[.22,.5],near=()=>phone()?Math.max(vh/900,.6):Math.max(vh/H*1.02,vw/1300);
@@ -49,18 +49,19 @@ function anim(ms,f){const id=++run;skip=false;return new Promise(r=>{if(still||!
 // زووم من مكان لمكان من غير ما النقطة تهرب
 const fly=(ms,to)=>{const a=now;return anim(ms,p=>{const e=soft(p),z=a.z*(to.z/a.z)**e,u=Math.abs(to.z-a.z)<.001?e:(z-a.z)/(to.z-a.z);show({x:a.x+(to.x-a.x)*u,y:a.y+(to.y-a.y)*u,z})})};
 async function travel(l,from,ms){
-  walking=true;B.classList.add('walking');$('#skip').hidden=!ms;card.hidden=me.hidden=true;
-  let ok;
+  walking=true;B.classList.add('walking');$('#skip').hidden=!ms;card.hidden=true;if(l)new Image().src=`m/${l.me}.webp?v=3`;
+  const lift=!!(l&&!from&&ms);me.hidden=!lift;B.classList.toggle('lift',lift); // من البداية عمرو بيفضل ظاهر والخريطة بتقرّب عليه
+  let ok=true;const first=lift&&l===LANDS[0];
   if(!l){ok=await fly(ms&&900,homeView())}
-  else if(!from){begin=l.len;light(l.len);ok=await fly(ms&&1200,viewAt(...l.at,near()))}
-  else{
+  else if(!from){begin=first?0:l.len;light(begin);ok=await fly(ms&&2400,viewAt(...first?START:l.at,near()));if(skip)ms=0}
+  if(ok&&l&&(from||first)){ // أول محطة: قرّب على نقطة البداية، وبعدين امشي منها
     // امشي على الطريق من مكان النور لحد الأرض، ولو المشوار طويل الكاميرا بتبعد عشان تشوفه كله
     begin=pos;const s=pos,L=Math.abs(l.len-s),n=near(),a=now,[fx,fy]=focus(),A=[(vw*fx-a.x)/a.z,(vh*fy-a.y)/a.z],dip=clamp(L/5000,.14,.48);
     ok=await anim(ms&&clamp(L*1.55,1300,4200),p=>{const q=light(s+(l.len-s)*smooth(p)),k=soft(Math.min(1,p/.3)),z=Math.max((a.z+(n-a.z)*k)*(1-dip*Math.sin(Math.PI*p)),vh/H);
       show(viewAt(A[0]+(q.x-A[0])*k,A[1]+(q.y-A[1])*k,z))});
   }
   if(!ok)return;
-  walking=false;B.classList.remove('walking');$('#skip').hidden=true;if(l)arrive(l);
+  walking=false;B.classList.remove('walking');$('#skip').hidden=true;if(l)arrive(l);else{me.src='m/hero.webp?v=3';me.alt='عمرو رخا';me.hidden=false}
 }
 function arrive(l){
   drawWay();const a=worksOf(l),next=LANDS[LANDS.indexOf(l)+1],prev=LANDS[LANDS.indexOf(l)-1];
@@ -70,7 +71,7 @@ function arrive(l){
   card.innerHTML=`<h2 tabindex="-1">${l.n}</h2><p>${say(l.p)}</p><ul>${l.facts.map(f=>`<li>${say(f)}</li>`).join('')}</ul>
   ${a.length?`<div class="peek">${peek.map(i=>`<a href="#${l.id}/${i}" aria-label="${WORKS[i].n}"><img src="${WORKS[i].i}" alt=""></a>`).join('')}</div><a class="btn all" href="#${l.id}/all">${a.length>peek.length?`شوف شغلي كله هنا (${a.length})`:'شوف شغلي هنا'}</a>`:''}
   <div class="go">${next?`<a class="next" href="#${next.id}">كمّل الطريق: ${next.n}</a>`:'<a class="next" href="https://wa.me/201004878080" target="_blank" rel="noopener">وصلنا. كلّمني على واتساب</a>'}${prev?`<a class="prev" href="#${prev.id}">ارجع</a>`:''}</div>`;
-  me.src=`m/${l.me}.webp?v=3`;me.alt=l.alt;card.hidden=me.hidden=false;stand();card.querySelector('h2').focus({preventScroll:true});
+  me.src=`m/${l.me}.webp?v=3`;me.alt=l.alt;card.hidden=false;me.hidden=true;B.classList.remove('lift');stand();me.decode().catch(()=>{}).then(()=>{if(cur===l&&!walking)me.hidden=false});card.querySelector('h2').focus({preventScroll:true});
   if(next)new Image().src=`m/${next.me}.webp?v=3`;
 }
 // على الموبايل الشخصية واقفة على حافة الكارت
@@ -108,9 +109,7 @@ function route(){
   const back=$('#back');back.hidden=!l;back.href=sheetOn?'#'+l.id:'#';back.textContent=sheetOn?`ارجع لأرض ${l.n}`:'ارجع للخريطة';
   document.title=l?`${l.n} | عمرو رخا`:'عمرو رخا';
   if(l!==cur||first){
-    const y0=view.getBoundingClientRect().top;cur=l;B.classList.toggle('in',!!l);measure();
-    show({...now,y:now.y+y0-view.getBoundingClientRect().top}); // على الموبايل مكان الخريطة بيتغير، فبنعوّضه عشان ما تنطّش
-    
+    cur=l;B.classList.toggle('in',!!l);measure();show(now);
     [...bar.children].forEach((e,j)=>LANDS[j]===l?e.setAttribute('aria-current','step'):e.removeAttribute('aria-current'));
     document.querySelectorAll('.land').forEach((e,j)=>e.classList.toggle('here',LANDS[j]===l));
     if(!l&&was)$(`.land[href="#${was.id}"]`).focus({preventScroll:true});
@@ -131,22 +130,18 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')step(-1)});
 document.addEventListener('click',e=>{if(walking&&!e.target.closest('a'))skip=true});
 let wheel=0;addEventListener('wheel',e=>{const t=Date.now(),gap=t-wheel;wheel=t;if(Math.abs(e.deltaY)>20&&gap>160)step(Math.sign(e.deltaY))},{passive:true}); // gap: دفعة العجلة الواحدة بمحطة واحدة
-let drag=null,moved=false,sx,sy;
+let sx,sy;
 addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
 addEventListener('pointerup',e=>{if(!cur||e.pointerType==='mouse')return;const x=e.clientX-sx,y=e.clientY-sy;if(Math.abs(x)>50&&Math.abs(x)>Math.abs(y))step(Math.sign(x))});
-view.onpointerdown=e=>{moved=false;if(!cur&&!walking)drag=[e.clientX,e.clientY,cam.x,cam.y]};
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>8)moved=true;if(moved){cam={x:drag[2]-dx/now.z,y:drag[3]-dy/now.z};show(homeView())}});
-for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{drag=null});
-view.addEventListener('click',e=>{if(moved)e.preventDefault()},true);
 
 // ---- الصوت
 const snd=$('#snd');au.volume=.5;au.onplay=au.onpause=()=>{snd.querySelector('span').textContent=au.paused?'شغّل الصوت':'اقفل الصوت';snd.setAttribute('aria-pressed',!au.paused)};
 snd.onclick=()=>au.paused?au.play().catch(()=>{}):au.pause();
 
 // ---- نار وبلورات ولمعة مية، عشان العالم يبقى حي
-const g=$('#fx').getContext('2d'),F='#ff9a3c',V='#a45cff',C='#59d8ff',src=[[675,307,F],[848,292,F],[900,310,F],[542,375,F],[600,410,F],[703,358,F],[726,460,F],[817,408,F],[1340,560,F],[1300,740,F],[1130,870,F],[1695,290,F],[1740,290,F],[1555,470,F],[1610,470,F],[205,890,F],[180,1025,F],[620,1080,V],[607,1150,V],[1218,1080,V],[1220,1150,V],[917,1300,V],[812,1300,V],[1017,1300,V],[1003,880,V],[1083,925,V],[965,1075,V],[1045,1050,V],[2255,380,C],[2115,245,C],[2390,280,C],[2080,390,C],[2375,430,C],[2225,455,C],[2713,980,F],[2748,1000,F],[2788,935,F],[2935,845,F]];
+const g=$('#fx').getContext('2d'),F='#ff9a3c',V='#a45cff',C='#59d8ff',src=[[675,307,F],[848,292,F],[900,310,F],[542,375,F],[600,410,F],[703,358,F],[726,460,F],[817,408,F],[1340,560,F],[1300,740,F],[1130,870,F],[1695,290,F],[1740,290,F],[1555,470,F],[1610,470,F],[205,890,F],[180,1025,F],[620,1080,V],[607,1150,V],[1218,1080,V],[1220,1150,V],[917,1300,V],[812,1300,V],[1017,1300,V],[1003,880,V],[1083,925,V],[965,1075,V],[1045,1050,V],[2255,380,C],[2115,245,C],[2390,280,C],[2080,390,C],[2375,430,C],[2225,455,C],[2512,871,F],[2573,919,F],[2673,712,F],[2943,693,F]];
 const dots=Array.from({length:150},(_,i)=>({s:src[i%src.length],p:Math.random(),v:.003+Math.random()*.005,x:Math.random()*30-15}));
-const sea=Array.from({length:90},()=>{const q=[[2100,60,1200,160],[2560,250,760,380],[1500,1290,600,130],[1050,30,900,90],[600,390,240,70],[470,700,170,90],[2500,1230,800,170]][Math.random()*7|0];return[q[0]+Math.random()*q[2],q[1]+Math.random()*q[3],Math.random()*6]});
+const sea=Array.from({length:90},()=>{const q=[[2100,60,1200,160],[2560,120,760,250],[1500,1290,600,130],[1050,30,900,90],[600,390,240,70],[470,700,170,90],[2500,1230,800,170]][Math.random()*7|0];return[q[0]+Math.random()*q[2],q[1]+Math.random()*q[3],Math.random()*6]});
 function fx(t){
   if(!dlg.open&&!sheetOn&&!walking){
     g.clearRect(0,0,1675,724);g.save();g.scale(.5,.5);
